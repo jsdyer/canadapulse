@@ -79,7 +79,10 @@ try{
     $('#month').replaceChildren(...manifest.months.map(m=>option(m.month,m.month)));$('#month-wrap').hidden=false;
     const params=new URL(location.href).searchParams,requested=params.get('date');
     const allDates=manifest.months.flatMap(m=>m.dates.map(d=>d.date)),selected=allDates.includes(requested)?requested:manifest.latest_date;
-    if(params.get('view')==='topics')state.mode='topics';
+    if(params.get('view')==='topics'){
+      state.mode='topics';
+      $('#search').value=(params.get('topic')||'').slice(0,200);
+    }
     $('#month').value=selected.slice(0,7);monthDates($('#month').value,selected);
     const countryDates=manifest.months.flatMap(m=>m.dates.filter(d=>d.country).map(d=>d.date)).sort();
     $('#status').textContent+=` · ${manifest.day_count} archived dates since ${manifest.earliest_date} · ${manifest.country_days} Canadian-reader rankings${countryDates.length?' since '+countryDates[0]:''}`;

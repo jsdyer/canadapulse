@@ -130,8 +130,9 @@ def anniversary_report(archive, months, title, month, day, occasion, context, re
 
     peak, views, baseline = max(comparisons, key=lambda row: row[1])
     description = f"Compare worldwide views of Wikipedia’s {title} article on {occasion} with the preceding seven days."
+    topic = quote(title, safe="")
     rows = "".join(
-        f'<tr><th scope="row"><a href="../../?date={event}&amp;view=topics">{date_label(event.isoformat())}</a></th>'
+        f'<tr><th scope="row"><a href="../../?date={event}&amp;view=topics&amp;topic={topic}">{date_label(event.isoformat())}</a></th>'
         f'<td>{views:,}</td><td>{baseline:,.1f}</td></tr>'
         for event, views, baseline in comparisons
     )
@@ -163,6 +164,7 @@ def build_results(output: Path):
         ("halifax-explosion/", "Halifax Explosion Wikipedia pageviews by year", anniversary_report(
             archive, months, "Halifax Explosion", 12, 6, "December 6",
             "December 6 is the anniversary of the 1917 explosion.",
+            '<a href="/field-notes/halifax-explosion-centenary-readership/">Field Note on the centenary and its archival records</a> · '
             '<a href="/halifaxtimelens/">Compare historical Halifax maps and aerial photos</a> · '
             '<a href="/forgottenplaces/local-history/">Explore Canadian historic places</a>',
         )),
