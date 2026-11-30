@@ -3,3 +3,10 @@
 .history-note{font-size:.9rem;color:var(--muted);border-left:3px solid #82b7aa;padding:.6rem .8rem;background:#f2f7f5}.history-note:empty{display:none}.filters label{min-width:min(100%,9.5rem)}.filters label.grow{min-width:min(100%,14rem);flex:1 1 14rem}.toolbar{flex-wrap:wrap}
 
 .spark circle{fill:var(--accent,#55d6be)}
+
+.reading-results h1 { font-size: clamp(2rem, 5vw, 3.4rem); }
+.reading-results .panel { margin-block: 1rem; }
+.report-table { overflow: auto; }
+.report-table table { border-collapse: collapse; width: 100%; text-align: left; }
+.report-table :is(th, td) { padding: .5rem .8rem; border-bottom: 1px solid var(--line); }
+.report-table td { font-variant-numeric: tabular-nums; }

@@ -16,6 +16,10 @@
 
 The report date is the measured UTC date. `retrieved_at` is when the collector retrieved the data. Neither is a page-build date. Country values use Wikimedia's `views_ceil` field; a missing article is not zero. Each stored country date retains up to the configured `country_limit` language-article results after utility pages are filtered (150 by default), with original source ranks. Worldwide series use the `user` agent class and measure views, not unique people. Canadian topics are editorially selected and are not a complete classification of all Canadian subjects.
 
+## Search published results
+
+The offline build renders [Wikipedia reading reports](https://coolcode.ca/canadapulse/records/) from the retained archive and lists their canonical URLs in the project sitemap. The Canada ranking shows the most recent available UTC report date. The Halifax Explosion and Canada Day comparisons use worldwide user pageviews for the individual English Wikipedia article, with seven complete preceding days required for each comparison. Change or extend the case studies in `scripts/build_results.py`. Build and publish using the existing Pages workflow.
+
 ## Sources and operation
 
 Sources: [Wikimedia Analytics API](https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html), `top-per-country/CA/all-access/YYYY/MM/DD` and `per-article/{project}/all-access/user/{article}/daily/{start}/{end}`. Custom browser queries use the same per-article endpoint. Article pages belong to Wikipedia contributors; statistics are attributed to Wikimedia.
