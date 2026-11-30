@@ -154,12 +154,61 @@ def anniversary_report(archive, months, title, month, day, occasion, context, re
     return description, body
 
 
+def place_comparisons(snapshot, selections):
+    end = date.fromisoformat(snapshot['report_date'])
+    days = [(end - timedelta(days=offset)).isoformat() for offset in range(14)]
+    selected = set(map(tuple, selections))
+    compared = []
+    for topic in snapshot['topics']:
+        key = topic['project'], topic['title']
+        if key not in selected:
+            continue
+        counts = {row['date']: row['views'] for row in topic['history']}
+        if any(counts.get(day) is None for day in days):
+            continue
+        newest = sum(counts[day] for day in days[:7])
+        prior = sum(counts[day] for day in days[7:])
+        compared.append((*key, newest, prior))
+    compared.sort(key=lambda item: (item[3] - item[2], item[1], item[0]))
+    return days, compared
+
+
+def place_report(snapshot, selections):
+    days, compared = place_comparisons(snapshot, selections)
+    description = 'Which Canadian place articles gained Wikipedia readers’ attention? Compare two complete weeks of worldwide user pageviews for selected English and French articles.'
+    rows = []
+    for project, title, newest, prior in compared:
+        change = newest - prior
+        percent = f'{100 * change / prior:+.1f}%' if prior else 'No prior views'
+        href = '../../?date=' + days[0] + '&amp;view=topics&amp;topic=' + quote(title, safe='')
+        rows.append(f'<tr><th scope="row"><a href="{href}">{escape(title)}</a></th>'
+                    f'<td>{escape(project.split(".")[0].upper())}</td><td>{newest:,}</td>'
+                    f'<td>{prior:,}</td><td>{change:+,}</td><td>{percent}</td></tr>')
+    coverage = f'{len(compared)} of {len(selections)} selected articles have all 14 daily observations.'
+    body = f'''<p>{description}</p><section class="panel" aria-labelledby="weeks">
+      <h2 id="weeks">Week ending {date_label(days[0])}</h2>
+      <p>{coverage} The latest week runs from {date_label(days[6])} through {date_label(days[0])} UTC.
+      The comparison week runs from {date_label(days[13])} through {date_label(days[7])} UTC.</p>
+      <div class="report-table" tabindex="0" role="region" aria-labelledby="weeks"><table>
+      <thead><tr><th scope="col">Place article</th><th scope="col">Wikipedia language</th>
+      <th scope="col">Latest week</th><th scope="col">Prior week</th><th scope="col">View change</th><th scope="col">Percentage change</th></tr></thead>
+      <tbody>{''.join(rows)}</tbody></table></div>
+      <p>The table is ordered by the largest increase in views. People anywhere can read these articles repeatedly.
+      A trend measures interest in an article and does not measure visitor numbers at the place.</p>
+      <p><a href="../../data/snapshot.json">Download source observations (JSON)</a> · <a href="{SOURCE}">Wikimedia Pageviews API methodology</a></p>
+      </section><section class="panel"><h2>Explore the places</h2><p><a href="/namesforget/">Look up Canadian place names</a> ·
+      <a href="/halifaxtimelens/">Historical maps of Halifax</a> · <a href="/streetnamesakes/">Montréal street name origins</a></p></section>'''
+    return description, body
+
+
 def build_results(output: Path):
     archive = output / "data/history"
     months = read_json(archive / "manifest.json")["months"]
     directory = output / "records"
     directory.mkdir()
     reports = [
+        ("canadian-place-pageviews/", "Trending Canadian place articles on Wikipedia",
+         place_report(read_json(output / "data/snapshot.json"), read_json(output / "place-articles.json"))),
         ("canada-wikipedia-articles/", "Most-read Wikipedia articles in Canada", country_report(archive, months)),
         ("halifax-explosion/", "Halifax Explosion Wikipedia pageviews by year", anniversary_report(
             archive, months, "Halifax Explosion", 12, 6, "December 6",

@@ -3,7 +3,7 @@
 [Use Canada Pulse](https://coolcode.ca/canadapulse/) to explore Wikipedia reading patterns without an account.
 
 <!-- coolcode:guide -->
-“Read from Canada” counts article views originating in Canada; “Canadian topics worldwide” follows a curated list globally. Country figures are privacy-protected upper bounds, not exact reader counts. Browse saved report dates by month, share a date link or export its results. Historical observations and each saved day’s topic selection are retained in the repository. A retrospective import extends the configured topic series to July 2015 and available country rankings to January 2021; these are distinct measures. Missing days remain gaps. A spike compares a complete earlier baseline; it does not explain why people are reading.
+“Read from Canada” counts article views originating in Canada; “Canadian topics worldwide” follows a curated list globally. Country figures are privacy-protected upper bounds, not exact reader counts. Browse saved report dates by month, share a date link or export its results. Historical observations and each saved day’s topic selection are retained in the repository. A retrospective import extends the configured topic series to July 2015 and available country rankings to January 2021; these are distinct measures. Missing days remain gaps. The Canadian places report compares two complete UTC weeks of worldwide views for selected local articles. A spike compares a complete earlier baseline; it does not explain why people are reading.
 <!-- /coolcode:guide -->
 
 ## What works
@@ -19,6 +19,8 @@ The report date is the measured UTC date. `retrieved_at` is when the collector r
 ## Search published results
 
 The offline build renders [Wikipedia reading reports](https://coolcode.ca/canadapulse/records/) from the retained archive and lists their canonical URLs in the project sitemap. The Canada ranking shows the most recent available UTC report date. The Halifax Explosion and Canada Day comparisons use worldwide user pageviews for the individual English Wikipedia article, with seven complete preceding days required for each comparison. Change or extend the case studies in `scripts/build_results.py`. Build and publish using the existing Pages workflow.
+
+[Trending Canadian place articles](https://coolcode.ca/canadapulse/records/canadian-place-pageviews/) compares the last two complete seven-day windows ending on the current saved report date. It shows counts by article and language with the largest absolute increases first. An incomplete article is omitted from the comparison and counted in the coverage statement. Edit `web/place-articles.json` to change the selection. To begin collecting an article absent from the snapshot, add the same title and project to `config/sources.json` and allow fourteen observed days or use the documented backfill.
 
 ## Sources and operation
 
