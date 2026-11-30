@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build a browser tool using Python's standard library; no network required."""
+from hashlib import sha256
 from html import escape
 import json
 from pathlib import Path
@@ -77,6 +78,10 @@ def build(root=ROOT):
         if re.search(r"\{\{[A-Z_]+\}\}", page):
             raise ValueError("Unresolved template placeholder in web/index.html")
         page = add_search_metadata(page, tool, category="ReferenceApplication")
+        if slug == "canadapulse" and on_coolcode:
+            # Use the version that understands the links published in this build.
+            script_version = sha256((stage / "app.mjs").read_bytes()).hexdigest()[:16]
+            page = page.replace('src="./app.mjs"', f'src="./app.mjs?v={script_version}"', 1)
         index.write_text(page, encoding="utf-8")
         if slug == "canadapulse" and on_coolcode:
             build_results(stage)

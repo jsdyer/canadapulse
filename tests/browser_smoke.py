@@ -77,6 +77,11 @@ def main():
                 page.locator("#search").fill("")
                 page.locator("#clear-saved").click()
                 assert page.locator("#followed-links a").count() == 0
+                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/records/halifax-explosion/")
+                page.get_by_role("link", name="December 6, 2017", exact=True).click()
+                page.wait_for_function("document.querySelector('#history-status').textContent.startsWith('Viewing 2017-12-06')")
+                assert page.locator("#search").input_value() == "Halifax Explosion"
+                assert page.locator("#results .card").count() == 1
                 page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
