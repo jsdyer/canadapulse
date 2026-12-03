@@ -2,6 +2,7 @@ import {isLanguageProject,isCountryArticle,articleURL,articleKey,topicMetrics,co
 import {validateManifest,neededMonths,archiveSnapshot} from './archive.mjs';
 const $=s=>document.querySelector(s), NS='coolcode:canadapulse:followed';
 const state={mode:'country',snapshot:null,latest:null,activeDate:null,archiveManifest:null,archiveCache:new Map(),historyRequest:0,rows:[],limit:24,saved:new Set()};
+let linkedRanking = null;
 try {const saved=JSON.parse(localStorage.getItem(NS)||'[]');if(Array.isArray(saved))state.saved=new Set(saved.filter(x=>typeof x==='string').slice(0,300));}catch{}
 const number=n=>Math.round(n).toLocaleString();
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;}
@@ -14,10 +15,41 @@ function card(row,country){const article=el('article',undefined,'card'),meta=el(
   else {const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('spark');svg.setAttribute('viewBox','0 0 300 58');svg.setAttribute('role','img');svg.setAttribute('aria-label',`Daily pageviews from ${row.history[0]?.date} through ${row.history.at(-1)?.date}; missing dates leave gaps`);for(const points of sparkSegments(row.history)){const poly=document.createElementNS(svg.namespaceURI,points.includes(' ')?'polyline':'circle');if(points.includes(' '))poly.setAttribute('points',points);else{const [x,y]=points.split(',');poly.setAttribute('cx',x);poly.setAttribute('cy',y);poly.setAttribute('r','2');}svg.append(poly);}article.append(svg);article.append(el('p',row.ratio===null?`A complete ${row.baselineDays}-day baseline is unavailable or zero (${row.baselineCount} observed days).`:`${row.ratio.toFixed(2)}× the previous ${row.baselineCount}-day mean (${number(row.average)} views/day).`,'detail'));}
   article.append(follow(row));return article;
 }
-function setFilters(){const country=state.mode==='country';$('#country-tab').setAttribute('aria-pressed',String(country));$('#topics-tab').setAttribute('aria-pressed',String(!country));$('#sort-wrap').hidden=country;$('#filter-label').textContent=country?'Language':'Topic group';const values=country?[...new Set(state.snapshot.country_days.flatMap(d=>d.articles.filter(isCountryArticle).map(a=>a.project)))].sort():[...new Set(state.snapshot.topics.map(t=>t.group))].sort();$('#filter').replaceChildren(option('all',country?'All languages':'All topic groups'),...values.map(v=>option(v,country?v.split('.')[0].toUpperCase():v)));$('#measure').textContent=country?'Articles read from Canada. Counts are privacy-protected upper bounds; ranks retain Wikimedia’s source ordering after known utility pages are removed.':'Worldwide user views for an expandable list of Canadian topics. Ratios use the preceding days, excluding the selected day. English and French articles are measured separately.';state.limit=24;render();}
-function render(){if(!state.snapshot)return;const date=state.activeDate||$('#date').value,query=$('#search').value,filter=$('#filter').value,saved=$('#saved-only').checked?state.saved:null;state.rows=state.mode==='country'?countryRows(state.snapshot,date,query,filter,saved):topicRows(state.snapshot,date,query,filter,$('#sort').value,saved);const rows=state.rows.slice(0,state.limit);$('#results').replaceChildren(...rows.map(row=>card(row,state.mode==='country')));if(!rows.length)$('#results').append(el('p','No articles match these filters. Try another date, broader search, or turn off the followed-only filter.','empty'));$('#result-count').textContent=`${state.rows.length} articles · ${date}`;$('#more').hidden=state.rows.length<=state.limit;$('#export').disabled=!state.rows.length;}
-for(const id of ['search','filter','sort','saved-only'])$('#'+id).addEventListener(id==='search'?'input':'change',()=>{state.limit=24;render();});
-$('#country-tab').onclick=()=>{state.mode='country';setFilters();historyNote();};$('#topics-tab').onclick=()=>{state.mode='topics';setFilters();historyNote();};$('#more').onclick=()=>{state.limit+=24;render();};
+function setFilters() {
+  const country = state.mode === 'country';
+  $('#country-tab').setAttribute('aria-pressed',String(country));
+  $('#topics-tab').setAttribute('aria-pressed',String(!country));
+  $('#sort-wrap').hidden = country;
+  $('#filter-label').textContent = country ? 'Language' : 'Topic group';
+  const values = new Set(country ?
+    state.snapshot.country_days.flatMap(d => d.articles.filter(isCountryArticle).map(a => a.project)) :
+    state.snapshot.topics.map(t => t.group));
+  if (country && linkedRanking) values.add(linkedRanking.project);
+  $('#filter').replaceChildren(option('all',country ? 'All languages' : 'All topic groups'),
+    ...[...values].sort().map(v => option(v,country ? v.split('.')[0].toUpperCase() : v)));
+  if (country && linkedRanking) {
+    $('#filter').value = linkedRanking.project;
+    $('#search').value = linkedRanking.title;
+  }
+  $('#measure').textContent = country ?
+    'Articles read from Canada. Counts are privacy-protected upper bounds; ranks retain Wikimedia’s source ordering after known utility pages are removed.' :
+    'Worldwide user views for an expandable list of Canadian topics. Ratios use the preceding days, excluding the selected day.';
+  state.limit=24;
+  render();
+}
+function render(){if(!state.snapshot)return;const date=state.activeDate||$('#date').value,query=$('#search').value,filter=$('#filter').value,saved=$('#saved-only').checked?state.saved:null;$('#country-source').hidden = state.mode!=='country';
+  if (state.mode==='country') $('#country-report').href='https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/CA/all-access/'+date.replaceAll('-','/');
+  state.rows=state.mode==='country'?countryRows(state.snapshot,date,query,filter,saved):topicRows(state.snapshot,date,query,filter,$('#sort').value,saved);if (state.mode==='country' && linkedRanking) state.rows=state.rows.filter(row=>row.title===linkedRanking.title);
+  const rows=state.rows.slice(0,state.limit);$('#results').replaceChildren(...rows.map(row=>card(row,state.mode==='country')));if(!rows.length)$('#results').append(el('p','No articles match these filters. Try another date, broader search, or turn off the followed-only filter.','empty'));$('#result-count').textContent=`${state.rows.length} articles · ${date}`;$('#more').hidden=state.rows.length<=state.limit;$('#export').disabled=!state.rows.length;}
+for(const id of ['search','filter','sort','saved-only'])$('#'+id).addEventListener(id==='search'?'input':'change',()=>{
+  if (linkedRanking && (id==='search' || id==='filter')) {
+    linkedRanking=null;
+    historyNote();
+  }
+  state.limit=24;
+  render();
+});
+$('#country-tab').onclick=()=>{state.mode='country';setFilters();historyNote();};$('#topics-tab').onclick=()=>{if(linkedRanking){linkedRanking=null;$('#search').value='';}state.mode='topics';setFilters();historyNote();};$('#more').onclick=()=>{state.limit+=24;render();};
 $('#clear-saved').onclick=()=>{state.saved.clear();save();render();$('#lookup-result').replaceChildren();};
 $('#export').onclick=()=>{const data=csv(state.rows.map(r=>({...r,date:state.activeDate||$('#date').value})),state.mode==='country'),url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download=`canadapulse-${state.mode}-${state.activeDate}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('#lookup').onsubmit=async event=>{event.preventDefault();const title=$('#article').value.trim(),language=$('#language').value.trim().toLowerCase();if(!title)return;if(!isLanguageProject(language+'.wikipedia')){$('#lookup-status').textContent='Enter a Wikipedia language code such as en, fr or simple.';return;}const button=$('#lookup button');button.disabled=true;$('#lookup-status').textContent='Checking worldwide daily pageviews…';$('#lookup-result').replaceChildren();try{const end=state.snapshot.report_date,start=new Date(end+'T00:00:00Z');start.setUTCDate(start.getUTCDate()-28);const format=s=>s.replaceAll('-','')+'00';const project=language+'.wikipedia',url=`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/${project}/all-access/user/${encodeURIComponent(title.replaceAll(' ','_'))}/daily/${format(start.toISOString().slice(0,10))}/${format(end)}`;const response=await fetch(url,{signal:AbortSignal.timeout(20000)});if(!response.ok)throw new Error(response.status===404?'No pageview series found. Use the exact Wikipedia article title.':`Wikimedia returned ${response.status}. Please try later.`);const data=await response.json();if(!Array.isArray(data.items)||data.items.length>100)throw new Error('Unexpected response.');const history=data.items.map(p=>{const s=String(p.timestamp);if(!/^\d{10}$/.test(s)||!Number.isSafeInteger(p.views)||p.views<0)throw new Error('Invalid source count.');return{date:`${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}`,views:p.views};});const row=topicMetrics({title,project,group:'Your lookup',history},end,28);if(row.views===null)throw new Error('The selected reporting day is not available.');$('#lookup-result').append(card(row,false));$('#lookup-status').textContent=`Worldwide views through ${end}. This custom lookup is not part of the published Canadian-topic catalogue.`;}catch(error){$('#lookup-status').textContent=error.message||'The lookup could not be completed.';}finally{button.disabled=false;}};
@@ -26,7 +58,14 @@ function historyNote(){
   if(!meta)return;
   const date=state.activeDate,time=state.mode==='country'?meta.country_saved_at:meta.first_saved_at;
   $('#history-status').textContent=state.mode==='country'&&!meta.has_country?`No Canadian-country ranking was archived for ${date}. The Canadian topics worldwide tab has saved observations for this date.`:`Viewing ${date} · first saved ${new Date(time||meta.first_saved_at).toLocaleString()} · archived values and topic selection are retained.`;
-  const u=new URL(location.pathname,location.origin);u.searchParams.set('date',date);u.searchParams.set('view',state.mode);history.replaceState(null,'',u);
+  const u=new URL(location.pathname,location.origin);
+  u.searchParams.set('date',date);
+  u.searchParams.set('view',state.mode);
+  if(linkedRanking && state.mode==='country'){
+    u.searchParams.set('language',linkedRanking.project.split('.')[0]);
+    u.searchParams.set('q',linkedRanking.title);
+  }
+  history.replaceState(null,'',u);
 }
 function monthDates(month,selected){
   const item=state.archiveManifest.months.find(m=>m.month===month);
@@ -82,6 +121,12 @@ try{
     if(params.get('view')==='topics'){
       state.mode='topics';
       $('#search').value=(params.get('topic')||'').slice(0,200);
+    } else if (selected === requested) {
+      const title = (params.get('q') || '').trim();
+      const project = (params.get('language') || '').trim() + '.wikipedia';
+      if (title && title.length <= 255 && isLanguageProject(project)) {
+        linkedRanking = {title,project};
+      }
     }
     $('#month').value=selected.slice(0,7);monthDates($('#month').value,selected);
     const countryDates=manifest.months.flatMap(m=>m.dates.filter(d=>d.country).map(d=>d.date)).sort();

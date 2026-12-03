@@ -14,6 +14,8 @@
 - Arbitrary Wikipedia article title/language lookup directly against Wikimedia. No API key or Worker handler is required.
 - Keyboard navigation, mobile layout and source links. Known utility pages and non-language utility projects such as `thankyou.wikipedia` are filtered from the display and future collection, with the remaining original source ranks retained. Original first-observed archive files are preserved.
 
+For a link to one country-ranking row, add `language` and `q` to a dated country view. For example, [the English eclipse record for April 8, 2024](https://coolcode.ca/canadapulse/?date=2024-04-08&view=country&language=en&q=Solar+eclipse+of+April+8%2C+2024) opens that exact published article and project. Use the date control to follow its rank across saved days. Editing the search or language resumes the ordinary title search. The Copy date link button continues to copy only the date and view.
+
 The report date is the measured UTC date. `retrieved_at` is when the collector retrieved the data. Neither is a page-build date. Country values use Wikimedia's `views_ceil` field; a missing article is not zero. Each stored country date retains up to the configured `country_limit` language-article results after utility pages are filtered (150 by default), with original source ranks. Worldwide series use the `user` agent class and measure views, not unique people. Canadian topics are editorially selected and are not a complete classification of all Canadian subjects.
 
 ## Search published results

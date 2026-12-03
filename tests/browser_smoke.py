@@ -86,6 +86,20 @@ def main():
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
+                link = f"http://127.0.0.1:{server.server_port}/example-tool/?date=2024-04-08&view=country&language=en&q=Solar+eclipse"
+                page.goto(link)
+                page.wait_for_function("document.querySelector('#history-status').textContent.startsWith('Viewing 2024-04-08')")
+                assert page.locator('#filter').input_value() == 'en.wikipedia'
+                assert page.locator('#results article').count() == 1
+                assert 'source rank 6' in page.locator('#results article').inner_text()
+                assert page.locator('#country-report').get_attribute('href').endswith('/CA/all-access/2024/04/08')
+                assert 'language=en' in page.url and 'q=Solar' in page.url
+                page.reload()
+                page.wait_for_function("document.querySelector('#history-status').textContent.startsWith('Viewing 2024-04-08')")
+                assert page.locator('#results article').count() == 1
+                page.locator('#search').fill('eclipse')
+                assert page.locator('#results article').count() > 1
+                assert 'language=' not in page.url and '&q=' not in page.url
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: subpath, dated archive links, coverage gaps, modes, follows, CSV, safe text and mobile layout")
