@@ -100,6 +100,31 @@ def main():
                 page.locator('#search').fill('eclipse')
                 assert page.locator('#results article').count() > 1
                 assert 'language=' not in page.url and '&q=' not in page.url
+                page.locator("#reset").click()
+                page.locator("#movement").select_option("up")
+                assert page.locator("#results h3").first.inner_text() == "Éclipse solaire"
+                assert "Up 104" in page.locator("#results .detail").first.inner_text()
+                page.locator("#results .track").first.click()
+                page.wait_for_function("document.querySelector('#history-status').textContent.startsWith('Viewing 2024-04-08')")
+                assert page.locator("#filter").input_value() == "fr.wikipedia"
+                assert "Source rank 26" in page.locator("#rank-reading").inner_text()
+                assert page.locator("#tracking").evaluate("e => e === document.activeElement")
+                page.reload()
+                page.wait_for_function("document.querySelector('#history-status').textContent.startsWith('Viewing 2024-04-08')")
+                assert "Source rank 26" in page.locator("#rank-reading").inner_text()
+                assert page.locator("#results .card").count() == 1
+                page.locator("#newer").click()
+                page.wait_for_function("document.querySelector('#history-status').textContent.startsWith('Viewing 2024-04-09')")
+                assert "language=fr" in page.url
+                assert "2024-04-09" in page.locator("#rank-reading").inner_text()
+                page.locator("#older").click()
+                page.wait_for_function("document.querySelector('#history-status').textContent.startsWith('Viewing 2024-04-08')")
+                assert page.locator("#results .card").count() == 1
+                page.locator("#reset").click()
+                page.locator("#latest").click()
+                page.wait_for_function("value=>document.querySelector('#result-count').textContent.includes(value)",arg=latest)
+                assert page.locator("#newer").is_disabled()
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: subpath, dated archive links, coverage gaps, modes, follows, CSV, safe text and mobile layout")

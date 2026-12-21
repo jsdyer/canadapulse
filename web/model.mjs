@@ -27,6 +27,27 @@ export function countryRows(snapshot, date, query = '', language = 'all', saved 
   return (day?.articles || []).filter(a=>isCountryArticle(a)&&(language==='all'||a.project===language)&&a.title.toLocaleLowerCase().includes(q)&&(!saved||saved.has(articleKey(a))))
     .map(a=>({...a, previousRank:ranks.get(articleKey(a))??null, rankDate:before?.date??null}));
 }
+// Preserve published ranks and distinguish absence from a measured change.
+export function rankedChanges(rows, movement) {
+  if (movement === 'entered') return rows.filter(row => row.rankDate && row.previousRank === null);
+  if (movement !== 'up' && movement !== 'down') return rows;
+  const direction = movement === 'up' ? 1 : -1;
+  const shift = row => direction * (row.previousRank - row.rank);
+  return rows.filter(row => row.previousRank !== null && shift(row) > 0)
+    .sort((a,b) => shift(b) - shift(a) || a.rank - b.rank);
+}
+
+export function reportSteps(days, date, country) {
+  let older = null, newer = null, latest = null;
+  for (const d of days) {
+    if (country ? !d.country : !d.topics) continue;
+    if (d.date < date && (!older || d.date > older)) older = d.date;
+    if (d.date > date && (!newer || d.date < newer)) newer = d.date;
+    if (!latest || d.date > latest) latest = d.date;
+  }
+  return {older, newer, latest:latest === date ? null : latest};
+}
+
 export function topicRows(snapshot, date, query='', group='all', sort='ratio', saved=null) {
   const q=query.trim().toLocaleLowerCase();
   const rows=snapshot.topics.filter(a=>(group==='all'||a.group===group)&&a.title.toLocaleLowerCase().includes(q)&&(!saved||saved.has(articleKey(a))))

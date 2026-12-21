@@ -6,6 +6,12 @@
 “Read from Canada” counts article views originating in Canada; “Canadian topics worldwide” follows a curated list globally. Country figures are privacy-protected upper bounds, not exact reader counts. Browse saved report dates by month, share a date link or export its results. Historical observations and each saved day’s topic selection are retained in the repository. A retrospective import extends the configured topic series to July 2015 and available country rankings to January 2021; these are distinct measures. Missing days remain gaps. The Canadian places report compares two complete UTC weeks of worldwide views for selected local articles. A spike compares a complete earlier baseline; it does not explain why people are reading.
 <!-- /coolcode:guide -->
 
+## Compare saved rankings
+
+Open [April 8, 2024](https://coolcode.ca/canadapulse/?date=2024-04-08&view=country) and choose **Biggest climbs**. On French Wikipedia, *Éclipse solaire* moved from source rank 130 to 26, a climb of 104 positions. This compares ranks, not the privacy-protected view bounds. **Biggest drops** reverses the direction. Both lists require a published rank on both dates. **Absent last time** shows titles missing from the preceding saved ranking when one exists. CSV export follows the selected subset and order, with the original source ranks.
+
+**Track rank** opens the dated link to that exact title and language. The reading beside the date controls shows its source rank even if a secondary filter excludes the row. **Earlier** and **Later** step across month boundaries to the nearest saved report for the active measure. A missing day is skipped. **Latest** jumps back to the newest available date for that measure. **Reset filters** keeps the current date and view and leaves the follow list intact.
+
 ## What works
 
 - Date, language, topic and title filters; worldwide volume, ratio and absolute-increase sorting.

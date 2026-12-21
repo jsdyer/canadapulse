@@ -1,13 +1,51 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What Canada Is Reading on Wikipedia · CoolCode</title><meta name="description" content="{{DESCRIPTION}}"><link rel="stylesheet" href="./style.css">{{VISIT_COUNTER}}<script type="module" src="./app.mjs"></script></head>
-<body data-tool-id="{{TOOL_ID}}"><header class="top"><a href="https://coolcode.ca/">CoolCode</a><span>Public knowledge, in motion</span><a href="{{SOURCE_URL}}">Source code</a></header>
-<main><section class="hero"><div><p class="eyebrow">A daily reading observatory</p><h1>{{TITLE}}</h1><p class="lede">Which Wikipedia articles did people in Canada read?</p><p>Choose a report date to see the daily ranking. Switch to Canadian topics worldwide to explore another view of the readership data.</p></div><div class="pulse" aria-hidden="true"><svg viewBox="0 0 300 120"><path d="M0 75H45L60 52L78 92L100 15L123 103L145 65H181L193 42L215 80L235 61H300"/></svg><span>READ · COMPARE · DISCOVER</span></div></section>
-<p><a href="./records/">Read saved Wikipedia rankings and Canadian topic trends</a> · <a href="./records/canadian-place-pageviews/">Trending Canadian places this week</a></p>
-<p id="status" role="status" class="status">Loading the latest verified snapshot…</p>
+<body data-tool-id="{{TOOL_ID}}">
+<header class="top">
+  <a href="https://coolcode.ca/">← CoolCode</a>
+  <span>Wikipedia readership archive</span>
+  <a href="{{SOURCE_URL}}">Source code</a>
+</header>
+<main>
+  <section class="hero">
+    <div class="headline">
+      <p class="eyebrow">Wikimedia Analytics <span>· Daily edition</span></p>
+      <h1>{{TITLE}}</h1>
+      <p class="lede">What did people in Canada read on Wikipedia?</p>
+    </div>
+    <div class="volume" aria-hidden="true"></div>
+  </section>
+  <nav class="editions" aria-label="Explore Canada Pulse">
+    <a href="./records/">Saved rankings &amp; trends</a>
+    <a href="./records/canadian-place-pageviews/">Canadian places this week</a>
+    <a href="#lookup">Look up an article</a>
+  </nav>
+  <p id="status" role="status" class="status">Loading the latest verified snapshot…</p>
 <nav class="tabs" aria-label="Reading measure"><button id="country-tab" aria-pressed="true">Read from Canada</button><button id="topics-tab" aria-pressed="false">Canadian topics worldwide</button></nav>
-<section class="workspace"><noscript><p>The dated article search needs JavaScript. <a href="./data/history/manifest.json">Browse the saved country reports by month (JSON)</a> or <a href="./records/halifax-explosion/">read the Halifax Explosion article record</a>.</p></noscript><div class="filters"><label id="month-wrap" hidden>History month<select id="month"></select></label><label>Report date<select id="date"></select></label><label class="grow">Find an article<input id="search" type="search" placeholder="Search titles…" maxlength="200"></label><label><span id="filter-label">Language</span><select id="filter"></select></label><label id="sort-wrap" hidden>Sort by<select id="sort"><option value="ratio">Rise against baseline</option><option value="views">Most views</option><option value="change">Largest view increase</option></select></label></div>
-<div class="toolbar"><label class="check"><input id="saved-only" type="checkbox"> Followed articles only</label><span id="result-count"></span><button id="copy-date" class="secondary">Copy date link</button><button id="export" class="secondary">Export CSV</button></div>
-<p id="history-status" class="history-note" role="status"></p><p id="measure" class="explanation"></p><p id="country-source" hidden><a id="country-report">Original Wikimedia country ranking (JSON)</a></p><div id="results" class="results" aria-live="polite"></div><button id="more" class="secondary" hidden>Show more articles</button></section>
+<section class="workspace"><noscript><p>The dated article search needs JavaScript. <a href="./data/history/manifest.json">Browse the saved country reports by month (JSON)</a> or <a href="./records/halifax-explosion/">read the Halifax Explosion article record</a>.</p></noscript><div class="edition-bar">
+  <p class="edition" id="edition" aria-live="polite"></p>
+  <div class="arrows" role="group" aria-label="Navigate saved reports" hidden>
+    <button class="secondary" id="older">← Earlier</button>
+    <button class="secondary" id="newer">Later →</button>
+    <button class="secondary" id="latest">Latest</button>
+  </div>
+</div>
+<div id="tracking" tabindex="-1" hidden>
+  <div id="rank-reading" role="status"></div>
+  <button class="secondary" id="stop-tracking">All articles</button>
+</div>
+<div class="filters"><label id="month-wrap" hidden>History month<select id="month"></select></label><label>Report date<select id="date"></select></label><label class="grow">Find an article<input id="search" type="search" placeholder="Search titles…" maxlength="200"></label><label><span id="filter-label">Language</span><select id="filter"></select></label><label id="movement-wrap">Rank movement
+  <select id="movement">
+    <option value="all">Source order</option>
+    <option value="up">Biggest climbs</option>
+    <option value="down">Biggest drops</option>
+    <option value="entered">Absent last time</option>
+  </select>
+</label>
+<label id="sort-wrap" hidden>Sort by<select id="sort"><option value="ratio">Rise against baseline</option><option value="views">Most views</option><option value="change">Largest view increase</option></select></label></div>
+<div class="toolbar"><label class="check"><input id="saved-only" type="checkbox"> Followed articles only</label><span role="status"><a id="result-count" href="#results"></a></span><button id="reset" class="secondary">Reset filters</button><button id="copy-date" class="secondary">Copy date link</button><button id="export" class="secondary">Export CSV</button></div>
+<p id="history-status" class="history-note" role="status"></p><p id="measure" class="explanation"></p><p id="country-source" hidden><a id="country-report">Original Wikimedia country ranking (JSON)</a></p><div id="results" class="results" tabindex="-1" aria-label="Matching Wikipedia articles" role="region"></div><button id="more" class="secondary" hidden>Show more articles</button><a class="back" href="#country-tab">Back to filters ↑</a></section>
+<p class="site-notes" data-coolcode-commitments>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></p>
 <section class="lower"><div class="panel"><p class="eyebrow">Follow your curiosity</p><h2>Track another article</h2><p>Look up a Wikipedia article's worldwide daily views. The article title and language are sent to Wikimedia when you search.</p><form id="lookup"><label>Article title<input id="article" required maxlength="200" placeholder="e.g. Chebucto Community Net"></label><label>Wikipedia language<input id="language" value="en" maxlength="20" pattern="[a-z][a-z0-9-]*" required></label><button>Look up article</button></form><p id="lookup-status" role="status"></p><div id="lookup-result"></div></div>
-<div class="panel"><h2>Read the numbers carefully</h2><p><strong>Read from Canada</strong> ranks article views originating in Canada, across Wikipedia languages. Country counts are privacy-protected upper bounds, not exact readership or unique people. A missing article is not zero views.</p><p><strong>Canadian topics worldwide</strong> measures worldwide pageviews classified by Wikimedia as user traffic for a curated, expandable topic list. A rise compares the chosen day with the preceding 28 days where available. It does not explain the cause.</p><p><strong>A growing historical archive.</strong> Each successful collection saves compact monthly files. Archived days retain their first observed values and topic selection, even after they leave the recent snapshot. Historical imports retrieve older observations from the same APIs, with worldwide topic history available from July 2015 and this country-ranking dataset from January 2021. Imported topic choices reflect the configured list at retrieval, not what CoolCode selected in those years. Missing dates remain gaps; earlier topic dates have no Canadian-country ranking. <a href="./data/history/manifest.json">Download the archive manifest</a> · <a href="./data/backfill.json">Historical import coverage</a>.</p><p>Reporting days use UTC. This is a dated daily snapshot, not a live news feed. Article names and topics are community maintained.</p><p><a href="https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html">Wikimedia data documentation</a> · <a href="./data/snapshot.json">Download published snapshot</a></p></div></section>
+<div class="panel"><h2>Read the numbers carefully</h2><p><strong>Read from Canada</strong> ranks article views originating in Canada, across Wikipedia languages. Country counts are privacy-protected upper bounds, not exact readership or unique people. Rank movement compares the same title and Wikipedia language with the previous saved country report. “Absent last time” means missing from that earlier list. A missing article is not zero views.</p><p><strong>Canadian topics worldwide</strong> measures worldwide pageviews classified by Wikimedia as user traffic for a curated, expandable topic list. A rise compares the chosen day with the preceding 28 days where available. It does not explain the cause.</p><p><strong>A growing historical archive.</strong> Each successful collection saves compact monthly files. Archived days retain their first observed values and topic selection, even after they leave the recent snapshot. Historical imports retrieve older observations from the same APIs, with worldwide topic history available from July 2015 and this country-ranking dataset from January 2021. Imported topic choices reflect the configured list at retrieval, not what CoolCode selected in those years. Missing dates remain gaps; earlier topic dates have no Canadian-country ranking. <a href="./data/history/manifest.json">Download the archive manifest</a> · <a href="./data/backfill.json">Historical import coverage</a>.</p><p>Reporting days use UTC. This is a dated daily snapshot, not a live news feed. Article names and topics are community maintained.</p><p><a href="https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html">Wikimedia data documentation</a> · <a href="./data/snapshot.json">Download published snapshot</a></p></div></section>
 <section class="privacy"><h2>Your reading list stays here</h2><p>Following an article saves its title and language in this browser. Search filters stay in memory. Custom lookups contact Wikimedia; opening an article visits Wikipedia. No account is needed.</p><div id="followed-links"></div><button id="clear-saved" class="secondary">Clear followed articles</button></section>
 </main><footer><a href="https://coolcode.ca/">More CoolCode tools</a>{{ISSUE_LINK}}<span>Pageviews: Wikimedia Analytics · Article content: Wikipedia contributors</span></footer></body></html>

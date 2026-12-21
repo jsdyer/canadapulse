@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="254" viewBox="0 0 540 254" fill="none">
+  <!-- An open reference volume in two-colour newsprint. -->
+  <defs>
+    <pattern id="screen" patternUnits="userSpaceOnUse" width="6" height="6">
+      <circle cx="1" cy="1" r="1" fill="#122e43"/>
+      <circle cx="4" cy="4" r="1" fill="#122e43"/>
+    </pattern>
+    <pattern id="letter" width="68" height="6" patternUnits="userSpaceOnUse">
+      <path stroke="#173448" stroke-width="2" d="M0 2H25M27 2H49M51 2H68"/>
+    </pattern>
+    <linearGradient id="paper"><stop stop-color="#b5c6c7"/><stop offset=".15" stop-color="#fffbed"/></linearGradient>
+    <linearGradient id="fold"><stop stop-color="#fffbed"/><stop offset=".85" stop-color="#fffbed"/><stop offset="1" stop-color="#abbec0"/></linearGradient>
+  </defs>
+  <circle cx="287" cy="116" r="112" fill="#da3e32"/>
+  <circle cx="281" cy="116" r="107" fill="url(#screen)" opacity=".34"/>
+  <path fill="url(#screen)" d="M29 162L463 143L530 191L283 248L31 204Z"/>
+  <g stroke="#122e43" stroke-linejoin="round">
+    <!-- Cloth covers, spine and page edges. -->
+    <path fill="#0c2538" stroke-width="4" d="M23 172L88 53L261 79L452 34L519 152V164L288 229L268 230L23 184Z"/>
+    <path fill="#307381" stroke-width="3" d="M23 172L88 53L261 79L452 34L519 152L289 217L269 218Z"/>
+    <path fill="#e8d5af" stroke-width="3" d="M36 166L97 43L263 77L445 28L505 149L289 208L267 209Z"/>
+    <path d="M43 162L265 203M51 155L266 197M294 202L499 145M296 196L494 140" stroke-width="1.6"/>
+    <path fill="url(#fold)" stroke-width="3.5" d="M45 148L109 29Q218 18 264 77L278 206Q210 146 45 148Z"/>
+    <path fill="url(#paper)" stroke-width="3.5" d="M264 77Q303 12 433 18L494 131Q339 140 278 206Z"/>
+    <!-- Letterpress columns. -->
+    <path fill="#122e43" stroke="none" d="M118 42Q191 43 234 71L231 83Q189 59 111 57Z"/>
+    <path d="M109 62Q186 63 231 89" stroke-width="2"/>
+    <path d="M109 72L78 130L145 135L161 79Z" fill="url(#letter)" stroke="none"/>
+    <path fill="#cedde0" d="M169 80L154 135L228 157L231 103Q200 87 169 80Z" stroke-width="2"/>
+    <path d="M160 124L177 109L192 122L216 98" stroke="#bf3528" stroke-width="5"/>
+    <path d="M208 98L218 96L221 108" stroke="#bf3528" stroke-width="4"/>
+    <path d="M304 123L329 145L365 123M366 133L429 116" stroke-width="2.5"/>
+    <path d="M325 108L338 145L390 126L372 86Z" fill="url(#letter)" stroke="none"/>
+    <path d="M389 81L404 120L467 110L444 70Z" fill="url(#letter)" stroke="none"/>
+    <path d="M328 64L349 73L331 74Z" fill="#173448" stroke="none"/>
+    <path d="M410 149L439 140L455 183L436 177L425 191Z" stroke-width="2" fill="#d63c31"/>
+    <path fill="#c73329" stroke="none" d="M336 34L348 46L352 39L352 56L361 45L365 50L373 45L372 56L378 57L359 74L364 78L350 80L355 92L351 93L346 81L332 87L332 82L310 78L315 73L308 64L320 64L321 57L338 65L327 46L335 49Z"/>
+  </g>
+  <!-- Reading lens over the rising line. -->
+  <g transform="rotate(-3 186 120)">
+    <path d="M146 151L77 217" stroke="#122e43" stroke-linecap="round" stroke-width="22"/>
+    <path d="M130 165L76 217" stroke="#122e43" stroke-linecap="round" stroke-width="31"/>
+    <path d="M129 162L73 214" stroke="#34828c" stroke-linecap="round" stroke-width="10"/>
+    <path d="M122 154L140 174" stroke="#f7dd9b" stroke-width="6"/>
+    <circle cx="187" cy="116" r="51" stroke="#122e43" stroke-width="11" fill="#fffbe9"/>
+    <circle cx="187" cy="116" r="51" stroke="#f5ca79" stroke-width="4"/>
+    <path d="M154 139V125M170 148V116M186 153V129M202 146V116M218 140V102" stroke="#94bec5" stroke-width="10"/>
+    <path d="M147 120L169 103L185 114L215 85M201 86L217 84L216 100" stroke="#cb3529" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M152 103Q159 85 178 80" stroke="white" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <path stroke="#122e43" stroke-width="3" d="M73 75H44M84 56L53 43M465 71L490 59M475 91H512M456 52L470 31"/>
+</svg>
